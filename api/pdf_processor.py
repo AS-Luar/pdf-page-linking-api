@@ -14,15 +14,16 @@ class PDFProcessor:
     """PDF processing class for extracting pages and text content"""
     
     @staticmethod
-    def extract_pages_from_pdf(pdf_data: bytes) -> List[Dict[str, Any]]:
+    def extract_pages_from_pdf(pdf_data: bytes, source_filename: str = None) -> List[Dict[str, Any]]:
         """
         Extract pages from PDF binary data using PyMuPDF
         
         Args:
             pdf_data (bytes): Binary PDF file data
+            source_filename (str, optional): Original filename to include in metadata
             
         Returns:
-            List[Dict[str, Any]]: List of pages with page_number, content, and char_count
+            List[Dict[str, Any]]: List of pages with page_number, content, char_count, and optional source_filename
             
         Raises:
             Exception: If PDF is corrupted or cannot be processed
@@ -50,6 +51,10 @@ class PDFProcessor:
                     "content": cleaned_content,
                     "char_count": char_count
                 }
+                
+                # Add source filename if provided
+                if source_filename:
+                    page_data["source_filename"] = source_filename
                 
                 pages.append(page_data)
                 logger.debug(f"Processed page {page_num + 1}: {char_count} characters")

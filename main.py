@@ -100,13 +100,14 @@ async def split_pdf(file: UploadFile = File(...)) -> JSONResponse:
         
         # Process PDF and extract pages
         try:
-            pages = PDFProcessor.extract_pages_from_pdf(pdf_data)
+            pages = PDFProcessor.extract_pages_from_pdf(pdf_data, file.filename)
             total_pages = len(pages)
             
             logger.info(f"PDF processing completed successfully. Total pages: {total_pages}")
             
             # Format successful response
             response_data = {
+                "source_filename": file.filename,
                 "pages": pages,
                 "total_pages": total_pages
             }
@@ -114,7 +115,7 @@ async def split_pdf(file: UploadFile = File(...)) -> JSONResponse:
             return JSONResponse(
                 status_code=status.HTTP_200_OK,
                 content=ErrorHandler.format_success_response(
-                    message=f"PDF successfully split into {total_pages} pages",
+                    message=f"PDF '{file.filename}' successfully split into {total_pages} pages",
                     data=response_data
                 )
             )

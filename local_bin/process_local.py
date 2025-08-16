@@ -21,16 +21,6 @@ def find_pdf_files(directory: Path) -> List[Path]:
     return list(directory.glob("*.pdf"))
 
 
-def add_filename_metadata(pages_data: List[Dict[str, Any]], filename: str) -> List[Dict[str, Any]]:
-    """Add filename metadata to each page object"""
-    enhanced_pages = []
-    for page in pages_data:
-        enhanced_page = page.copy()
-        enhanced_page["source_filename"] = filename
-        enhanced_pages.append(enhanced_page)
-    return enhanced_pages
-
-
 def process_local_pdf():
     """Process PDF files from local_bin/ and save to local_bin/{filename}.json"""
     logger = Logger.get_logger("local_processor")
@@ -90,17 +80,14 @@ def process_local_pdf():
         
         print("⚙️  Processing PDF pages...")
         
-        # Process using same function as API
-        pages_data = PDFProcessor.extract_pages_from_pdf(pdf_data)
+        # Process using same function as API with filename metadata
+        pages_data = PDFProcessor.extract_pages_from_pdf(pdf_data, filename)
+        total_pages = len(pages_data)
         
-        # Add filename metadata to each page
-        enhanced_pages = add_filename_metadata(pages_data, filename)
-        total_pages = len(enhanced_pages)
-        
-        # Create enhanced response format with source filename
+        # Create response format with source filename
         response_data = {
             "source_filename": filename,
-            "pages": enhanced_pages,
+            "pages": pages_data,
             "total_pages": total_pages
         }
         
@@ -123,7 +110,7 @@ def process_local_pdf():
         print("📊 Page Summary:")
         print("-" * 50)
         
-        for page in enhanced_pages:
+        for page in pages_data:
             page_num = page["page_number"]
             char_count = page["char_count"]
             preview = page["content"][:40].replace('\n', ' ') if page["content"] else "(empty)"
