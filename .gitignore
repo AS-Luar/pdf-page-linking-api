@@ -68,3 +68,9 @@ tmp/
 
 # Project Standards
 CODE_STANDARDS.md
+
+# Local Processing Files
+local_bin/input.pdf
+local_bin/output.json
+local_bin/*.pdf
+local_bin/*.json
